@@ -1252,6 +1252,28 @@ sb.auth.getSession().then(async ({ data }) => {
   }
 });
 
+// Manejar recuperación de contraseña desde link de email
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    // El usuario llegó desde el link de reset — mostrar modal de cambio de clave
+    state.user = session.user;
+    document.getElementById('login-view').style.display = 'none';
+    document.getElementById('main-view').classList.add('active');
+    const titleEl = document.getElementById('perfil-modal-title');
+    const subEl = document.getElementById('perfil-modal-sub');
+    if (titleEl) titleEl.textContent = 'Restablecer contraseña';
+    if (subEl) subEl.textContent = 'Ingresa tu nueva contraseña para continuar.';
+    // Ocultar botón de cerrar sesión en este contexto
+    const logoutBtn = document.getElementById('perfil-logout-btn');
+    if (logoutBtn) logoutBtn.style.display = 'none';
+    document.getElementById('modal-perfil').classList.add('open');
+  } else if (event === 'SIGNED_IN' && !state.user) {
+    state.user = session.user;
+    await loadPerfil();
+    initApp();
+  }
+});
+
 async function loadPerfil() {
   try {
     const { data } = await sb.from('perfiles')
@@ -2661,10 +2683,21 @@ document.getElementById('perfil-save-btn').addEventListener('click', async () =>
   try {
     const { error } = await sb.auth.updateUser({ password: pwd1 });
     if (error) throw error;
-    // Marcar que ya cambió la clave
-    await sb.from('perfiles').update({ clave_temporal: false }).eq('id', state.user.id);
+    // Marcar que ya cambió la clave (si tiene perfil en la tabla)
+    if (state.user?.id) {
+      await sb.from('perfiles').update({ clave_temporal: false }).eq('id', state.user.id).maybeSingle();
+    }
     document.getElementById('modal-perfil').classList.remove('open');
+    // Restaurar botón de cerrar sesión por si estaba oculto (flujo recovery)
+    const logoutBtn = document.getElementById('perfil-logout-btn');
+    if (logoutBtn) logoutBtn.style.display = '';
     alert('Contraseña actualizada correctamente.');
+    // Si llegó por flujo de recovery, cargar la app normalmente
+    if (!document.getElementById('main-view').classList.contains('active') ||
+        document.getElementById('login-view').style.display !== 'none') {
+      await loadPerfil();
+      initApp();
+    }
   } catch(e) {
     errEl.textContent = 'Error: ' + e.message;
   } finally {
