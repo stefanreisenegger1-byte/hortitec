@@ -1483,8 +1483,12 @@ function calcRecomendacion(sector, ciclo, cultivo, etp, saldoAnterior=0) {
   const minPorCiclo = (caudalPorMetro && volPorCiclo > 0)
     ? (volPorCiclo / caudalPorMetro) * 60
     : null;
+  // Tiempo de referencia para caso acumular (basado en volBruto)
+  const minRef = (caudalPorMetro && accion === 'acumular' && volBruto > 0)
+    ? (volBruto / caudalPorMetro) * 60
+    : null;
 
-  return { edadEquiv, kc, volBruto, volTotal, accion, volPorCiclo, nCiclos, nuevoSaldo, minPorCiclo, enPreEmergencia };
+  return { edadEquiv, kc, volBruto, volTotal, accion, volPorCiclo, nCiclos, nuevoSaldo, minPorCiclo, minRef, enPreEmergencia };
 }
 
 // ============================================================
@@ -1824,7 +1828,7 @@ function buildSectorCard(sector, ciclo, cultivo, rec, riegoExistente, saldoAnter
         </div>
         <div class="expand-item">
           <div class="expand-label">Tiempo por ciclo</div>
-          <div class="expand-val ${rec.minPorCiclo ? (esAcumular ? 'dim' : '') : 'dim'}">${rec.minPorCiclo ? fmtNum(rec.minPorCiclo,0)+' min'+(esAcumular?' (ref.)':'') : '—'}</div>
+          <div class="expand-val ${(rec.minPorCiclo || rec.minRef) ? (esAcumular ? 'dim' : '') : 'dim'}">${rec.minPorCiclo ? fmtNum(rec.minPorCiclo,0)+' min' : rec.minRef ? fmtNum(rec.minRef,0)+' min <span style="font-size:11px;color:var(--fg-3)">(ref.)</span>' : '—'}</div>
         </div>
         <div class="expand-item">
           <div class="expand-label">Ciclos recomendados</div>
