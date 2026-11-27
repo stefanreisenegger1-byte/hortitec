@@ -2426,11 +2426,11 @@ function renderSectoresAdmin(sectores, ciclos, cultivos, listEl) {
             <strong>${cultivo.nombre}</strong> · Plantado ${fmtDateEs(cicloActivo.fecha_plantacion)} · Día eq. ${fmtNum(edad,1)}
             ${cicloActivo.fecha_veg ? ' · Veg. desde ' + fmtDateEs(cicloActivo.fecha_veg) : ''}
           </div>
-          ${isAdmin ? `<div class="sector-actions">
+          <div class="sector-actions">
             <button class="btn-sm danger" data-terminar="${sector.id}" data-ciclo="${cicloActivo.id}">Terminar ciclo</button>
-          </div>` : ''}
+          </div>
         </div>`;
-    } else if (isAdmin) {
+    } else {
       cicloInfo = `
         <div class="sector-ciclo-info">
           <div class="sector-item-meta" style="color:var(--fg-3)">Sin ciclo activo</div>
