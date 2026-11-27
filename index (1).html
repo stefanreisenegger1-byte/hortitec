@@ -1541,7 +1541,7 @@ async function loadRiegoView() {
     state._hidUltimo = {};
     if (sectorIds.length > 0) {
       const { data: hidRows } = await sb.from('datos_hidraulicos')
-        .select('*').in('sector_id', sectorIds).order('fecha', { ascending: false });
+        .select('*').in('sector_id', sectorIds).order('created_at', { ascending: false });
       if (hidRows) {
         const seen = new Set();
         hidRows.forEach(h => {
@@ -2995,7 +2995,7 @@ document.getElementById('imp-hid-btn').addEventListener('click', async () => {
     const sectorIds = (state.sectores || []).map(s => s.id);
     if (sectorIds.length > 0) {
       const { data: hidRows } = await sb.from('datos_hidraulicos')
-        .select('*').in('sector_id', sectorIds).order('fecha', { ascending: false });
+        .select('*').in('sector_id', sectorIds).order('created_at', { ascending: false });
       if (hidRows) {
         const seen = new Set();
         state._hidUltimo = {};
